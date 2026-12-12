@@ -1,25 +1,18 @@
-# Signal Frontier v0.7 — Expanded card effects
+# Signal Frontier v0.8 — Card catalog & rival deck
 
-Unofficial original browser strategy prototype inspired by SETI base game, for personal solo play. No official artwork or full card text included. Not a rules-exact digital edition.
+Unofficial browser prototype inspired by SETI, base game only. No card images or flavor text copied.
 
-## Changes from v0.6
-- 20 of 138 numbered project cards have partial source-based mechanics (previously 7). New: #11, #19, #25–28, #50, #89, #118, #120, #122, #127, #133.
-- Interactive choices for draws, probe-sector targeting and sequential market/deck signals; temporary free moves and asteroid discount; endgame asteroid condition; card return on conditional signal.
-- Rival telescope/computer tech tiles are consumable; market edge and sector prioritization revised.
-- Market can refill from recycled project cards when deck is exhausted.
-- Separate v0.7 local save. Previous source preserved in backup-v0.6.
-
-## Verification
-12 complete simulated games and 1,538 assertions with a mock DOM, including targeted tests for PLATO, Lightsail, Lagrange Point, Grant, SKA, Amateur Astronomers and rival consumable tech. Not tested on native Safari or deployed Vercel.
+## v0.8
+- Imported factual identities, prices, available sector colors, income types, discard resources and quantities for the 138 base cards and 55 alien cards from the SETI Fan Hub catalog. All 15 Exertian cards have their catalog danger value; no income or discard corners are listed for these cards.
+- 32 of 138 project cards now have at least partially source-based playable effects (previously 20); includes 5 flybys, 4 launch/planet missions, free launch, Press Statement and SETI Data Archive. Corrected visit rewards for cards 1–4. Multi-resource discard corners and alien income resources are supported.
+- Rival: 19 action-card priority sequences, arrow directions, and planet preferences; corrected deck tiers to 4 basic, 10 advanced, 5 species special.
+- Tested 12 simulated complete games and 1,559 assertions before commit. Additional render smoke test passed. Previous release preserved in backup-v0.7. Separate local save key.
 
 ## Fidelity limits
-118 project card slots and all 55 alien card slots still use original substitute effects. Even the 20 reference cards have provisional corner effects, some rewards, target timing and board dependencies. Exact rotating-disc geometry, planet/sector rewards, individual rival card priorities, objective tiles and alien payouts are not verified. The game is not identical to SETI. The user can use the existing Vercel project if GitHub auto-deploy is configured; deployment status not confirmed.
+Names and available metadata match the fan-maintained catalog, not an independent physical-card audit. 106 project cards and all 55 alien cards retain simulated main effects. All 32 source-based card effects need complete rules validation; exact geometry, sector color orientation, alien payouts, solo objectives, rival progress and special action resolution remain approximate. Native Safari and live Vercel deployment have not been verified. No claim of exact SETI gameplay.
 
-## References
-- https://www.czechgames.com/games/seti-search-for-extraterrestrial-intelligence
-- https://boardgamegeek.com/thread/3392878/official-faq-plus-cards-clarification
-- https://ludex.dev/seti/cards/
-- https://ludex.dev/seti/solo/
-- https://ludex.dev/seti/signals/
-- https://github.com/Ender-Wiggin2019/seti — catalog; full mechanical data not verified in this session.
-- https://boardgamegeek.com/filepage/308653/cards-of-the-base-game-seti — card spreadsheet listing; not yet independently verified.
+## Data reference
+https://seti.ender-wiggin.com/
+https://github.com/Ender-Wiggin2019/seti/tree/main/packages/common/src/data
+Catalog files: baseCards.ts, alienCards.ts, rivalActionCards.ts. Only factual fields and mechanic data were used; independently written game code.
+Publisher: https://www.czechgames.com/games/seti-search-for-extraterrestrial-intelligence
