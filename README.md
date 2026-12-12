@@ -1,4 +1,4 @@
-# Perfect Cover Up v1.0 — Command Deck
+# Perfect Cover Up v1.1 — Cinematic Edition
 
 Unofficial browser strategy game inspired by SETI, previously Signal Frontier. Original space-opera HUD and SVG artwork; no franchise logos or official card artwork. Static HTML/JavaScript, local saves, no external AI API.
 
@@ -16,3 +16,9 @@ Unofficial browser strategy game inspired by SETI, previously Signal Frontier. O
 The engine and tactical AI are retained from v0.9. Only 32 of 138 project cards have partially source-based main effects; all 55 alien cards and remaining project card effects are still approximations. Catalog metadata sourced from https://seti.ender-wiggin.com/. Tactical AI is a nonofficial variant. Exact board geometry, specific rewards and rival rules remain approximate. Commander identities do not confer mechanical bonuses.
 
 Run engine regression: `node tests/engine.test.cjs`.
+
+
+## Cinematic artwork (v1.1)
+The UI supports 14 optimized WebP images packaged as `pcu-art.json`: full-screen hero, four commander portraits, eight card-category artworks and a starfield board background. The artwork pack is supplied separately; it is not committed in this repository yet. Upload the JSON file to the repository root, beside index.html, for automatic loading, or import it via Settings > Cinematic artwork for local use. Art is persisted in browser localStorage separately from game saves. The old procedural SVG fallback remains available if the pack is absent.
+v1.1 also includes redesigned beveled panels and cards, cinematic menu styling, and SVG probe translation animations. Main rules, AI and existing save format are unchanged. Category art is shared across cards, not 193 unique illustrations.
+Verification: 20 seeded mock-DOM games / 2,941 assertions passed, plus validation and presentation smoke checks. Real Safari rendering, asset upload to GitHub, and live deployment have not been verified. Backup branch: backup-v1.0. Commit: 6f50d40c75141d8641bbee8d0f5bffb43d927d79.
