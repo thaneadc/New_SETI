@@ -1,24 +1,18 @@
-# Signal Frontier v0.9 — Engine & Tactical Rival
+# Perfect Cover Up v1.0 — Command Deck
 
-Unofficial browser strategy game inspired by SETI base game. Static HTML/JavaScript; no external AI API or backend. No original card artwork or flavor text copied.
+Unofficial browser strategy game inspired by SETI, previously Signal Frontier. Original space-opera HUD and SVG artwork; no franchise logos or official card artwork. Static HTML/JavaScript, local saves, no external AI API.
 
-## v0.9 engine
-- Guards main/free actions, pending income, trace choices and card-resolution steps; validates resource, probe, round and rival-deck bounds.
-- Checkpoint/rollback for main actions and rival-turn failures. Weighted shortest paths with asteroid exit costs on the current prototype map, route preview and single-step navigation.
-- Seeded setup/shuffle, persisted RNG and selected route/market/sector; local saves use a separate v0.9 key.
-- Classic Rival preserves ordered card candidates; S.3/S.4 replace themselves with the corresponding species card when drawn after discovery rather than increasing deck size.
-- Tactical Rival is an optional nonofficial variant: evaluate feasible actions on an isolated copy of state; prioritize immediate VP, sector control, data, tech, progress, and probe positioning. At levels 4–5 estimate one additional rival action over up to eight known action-card identities, without reading the actual next queue card or using unseen market replacements in simulations. Evaluation weights are heuristic, not optimized or proven superior.
-- Decision log shows chosen card/action and tactical utility. Five difficulty settings remain.
+## Playable interface
+- Home menu, continue, commander selection (four cosmetic identities), Classic/Tactical Rival with five difficulties, settings and motion toggle.
+- One opponent supported; 2/3 AI choices disabled pending a real multiplayer engine.
+- Responsive iPad-oriented HUD, interactive orbital board with shaded planets, sector signal counts, weighted route preview, touch targets, horizontal card hand, mission control, research lab and alien panels.
+- 193-card archive with search, filter, sorting and pagination, plus card inspection. Original procedural SVG art based on card category with per-card variation; not unique hand-painted illustrations.
+- UI feedback, scan pulses, AI-turn highlight and debrief based on real game state. Reduced-motion preference respected. Existing v0.9 save key retained.
 
-## Tests
-Run `node tests/engine.test.cjs` (Node.js, no packages). Latest revision: 20 seeded complete simulated games (10 per mode) and 2,941 assertions passed in a JavaScript mock DOM; initial v0.9 revision passed 30 complete games and 4,146 assertions. Tests cover setup determinism, pending choices, routes, alien replacement, simulation isolation, state validation, rollback and saved UI. Not a full rules audit or real Safari/browser performance test.
+## Verification
+20 seeded simulated games and 2,941 engine assertions passed, plus mock-DOM smoke checks for home/setup/game/archive and all 193 catalog entries. No native iPad Safari or real browser rendering validation yet. Git commit 8fd8ed66b10c3416c3e40a04f8c0f3a9a1724ffd; backup-v0.9 branch. Vercel status not confirmed.
 
-## Fidelity
-138 project and 55 alien card identities and available numeric metadata from the SETI Fan Hub. 32 project cards have partially source-based main effects; the other 106 and all 55 alien cards retain simulated main effects. Exact map geometry, sector orientation, individual payouts, objectives, progress and some action resolutions remain approximate. Tactical mode deliberately departs from the official priority system. Native Safari and live Vercel deployment not verified. Backup branch `backup-v0.8` preserves the previous release.
+## Fidelity limits
+The engine and tactical AI are retained from v0.9. Only 32 of 138 project cards have partially source-based main effects; all 55 alien cards and remaining project card effects are still approximations. Catalog metadata sourced from https://seti.ender-wiggin.com/. Tactical AI is a nonofficial variant. Exact board geometry, specific rewards and rival rules remain approximate. Commander identities do not confer mechanical bonuses.
 
-## References
-https://seti.ender-wiggin.com/
-https://github.com/Ender-Wiggin2019/seti/tree/main/packages/common/src/data
-https://www.czechgames.com/games/seti-search-for-extraterrestrial-intelligence
-https://www.czechgames.com/news/designing-setis-solo-mode
-https://www.rulespal.com/seti/rulebook
+Run engine regression: `node tests/engine.test.cjs`.
