@@ -1,4 +1,4 @@
-# Perfect Cover Up v1.1 — Cinematic Edition
+# Perfect Cover Up v1.2 — Cinematic HUD
 
 Unofficial browser strategy game inspired by SETI, previously Signal Frontier. Original space-opera HUD and SVG artwork; no franchise logos or official card artwork. Static HTML/JavaScript, local saves, no external AI API.
 
@@ -22,3 +22,6 @@ Run engine regression: `node tests/engine.test.cjs`.
 The UI supports 14 optimized WebP images packaged as `pcu-art.json`: full-screen hero, four commander portraits, eight card-category artworks and a starfield board background. The artwork pack is supplied separately; it is not committed in this repository yet. Upload the JSON file to the repository root, beside index.html, for automatic loading, or import it via Settings > Cinematic artwork for local use. Art is persisted in browser localStorage separately from game saves. The old procedural SVG fallback remains available if the pack is absent.
 v1.1 also includes redesigned beveled panels and cards, cinematic menu styling, and SVG probe translation animations. Main rules, AI and existing save format are unchanged. Category art is shared across cards, not 193 unique illustrations.
 Verification: 20 seeded mock-DOM games / 2,941 assertions passed, plus validation and presentation smoke checks. Real Safari rendering, asset upload to GitHub, and live deployment have not been verified. Backup branch: backup-v1.0. Commit: 6f50d40c75141d8641bbee8d0f5bffb43d927d79.
+
+## v1.2 visual fix
+Board uses a dedicated HTML image layer behind the live interactive SVG map. Every card renderer (hand, market, archive, inspection) uses an explicit image source from the installed pack rather than relying only on CSS background variables. Import/removal triggers a presentation redraw; existing pcu-cinematic-v1 pack and signal-frontier-v9 save keys are retained. Added stylized planetary surface detail, larger card art, improved legibility and responsive board layout. Existing art pack contains eight shared card illustrations, not unique illustrations for all 193 cards. Tested 20 seeded games / 2,941 engine assertions, plus seven mock-DOM graphics checks covering all card categories, rendering locations and unchanged game state. Actual supplied WebP files inspected separately; live Safari rendering not verified. Backup: backup-v1.1.
