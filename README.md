@@ -1,18 +1,24 @@
-# Signal Frontier v0.8 — Card catalog & rival deck
+# Signal Frontier v0.9 — Engine & Tactical Rival
 
-Unofficial browser prototype inspired by SETI, base game only. No card images or flavor text copied.
+Unofficial browser strategy game inspired by SETI base game. Static HTML/JavaScript; no external AI API or backend. No original card artwork or flavor text copied.
 
-## v0.8
-- Imported factual identities, prices, available sector colors, income types, discard resources and quantities for the 138 base cards and 55 alien cards from the SETI Fan Hub catalog. All 15 Exertian cards have their catalog danger value; no income or discard corners are listed for these cards.
-- 32 of 138 project cards now have at least partially source-based playable effects (previously 20); includes 5 flybys, 4 launch/planet missions, free launch, Press Statement and SETI Data Archive. Corrected visit rewards for cards 1–4. Multi-resource discard corners and alien income resources are supported.
-- Rival: 19 action-card priority sequences, arrow directions, and planet preferences; corrected deck tiers to 4 basic, 10 advanced, 5 species special.
-- Tested 12 simulated complete games and 1,559 assertions before commit. Additional render smoke test passed. Previous release preserved in backup-v0.7. Separate local save key.
+## v0.9 engine
+- Guards main/free actions, pending income, trace choices and card-resolution steps; validates resource, probe, round and rival-deck bounds.
+- Checkpoint/rollback for main actions and rival-turn failures. Weighted shortest paths with asteroid exit costs on the current prototype map, route preview and single-step navigation.
+- Seeded setup/shuffle, persisted RNG and selected route/market/sector; local saves use a separate v0.9 key.
+- Classic Rival preserves ordered card candidates; S.3/S.4 replace themselves with the corresponding species card when drawn after discovery rather than increasing deck size.
+- Tactical Rival is an optional nonofficial variant: evaluate feasible actions on an isolated copy of state; prioritize immediate VP, sector control, data, tech, progress, and probe positioning. At levels 4–5 estimate one additional rival action over up to eight known action-card identities, without reading the actual next queue card or using unseen market replacements in simulations. Evaluation weights are heuristic, not optimized or proven superior.
+- Decision log shows chosen card/action and tactical utility. Five difficulty settings remain.
 
-## Fidelity limits
-Names and available metadata match the fan-maintained catalog, not an independent physical-card audit. 106 project cards and all 55 alien cards retain simulated main effects. All 32 source-based card effects need complete rules validation; exact geometry, sector color orientation, alien payouts, solo objectives, rival progress and special action resolution remain approximate. Native Safari and live Vercel deployment have not been verified. No claim of exact SETI gameplay.
+## Tests
+Run `node tests/engine.test.cjs` (Node.js, no packages). Latest revision: 20 seeded complete simulated games (10 per mode) and 2,941 assertions passed in a JavaScript mock DOM; initial v0.9 revision passed 30 complete games and 4,146 assertions. Tests cover setup determinism, pending choices, routes, alien replacement, simulation isolation, state validation, rollback and saved UI. Not a full rules audit or real Safari/browser performance test.
 
-## Data reference
+## Fidelity
+138 project and 55 alien card identities and available numeric metadata from the SETI Fan Hub. 32 project cards have partially source-based main effects; the other 106 and all 55 alien cards retain simulated main effects. Exact map geometry, sector orientation, individual payouts, objectives, progress and some action resolutions remain approximate. Tactical mode deliberately departs from the official priority system. Native Safari and live Vercel deployment not verified. Backup branch `backup-v0.8` preserves the previous release.
+
+## References
 https://seti.ender-wiggin.com/
 https://github.com/Ender-Wiggin2019/seti/tree/main/packages/common/src/data
-Catalog files: baseCards.ts, alienCards.ts, rivalActionCards.ts. Only factual fields and mechanic data were used; independently written game code.
-Publisher: https://www.czechgames.com/games/seti-search-for-extraterrestrial-intelligence
+https://www.czechgames.com/games/seti-search-for-extraterrestrial-intelligence
+https://www.czechgames.com/news/designing-setis-solo-mode
+https://www.rulespal.com/seti/rulebook
