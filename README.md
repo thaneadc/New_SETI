@@ -1,20 +1,25 @@
-# Signal Frontier v0.5.1 — Alien & card mechanics
+# Signal Frontier v0.7 — Expanded card effects
 
-Unofficial browser prototype inspired by the SETI base game. No official art or full card text is distributed. This is not a rules-exact digital edition.
+Unofficial original browser strategy prototype inspired by SETI base game, for personal solo play. No official artwork or full card text included. Not a rules-exact digital edition.
 
-## New since v0.4
-- Five difficulty settings; rival priority action deck, progress and advanced action unlocks, no currency or income, objectives and final uncompleted-objective scoring. Level 4 stack size matches the cited example. Individual card priority orders, objective tasks/counts at other difficulties, and progress spacing are original approximations.
-- Four randomized double-sided gold scoring tiles, eight set-counting formulas, rival reserves top values but does not score tiles. Printed multipliers are not verified.
-- Discovery rewards, overflow, neutral milestones, yellow/purple/blue traces.
-- Five named base-game alien groups (10 Mascamite, 10 Anomaly, 10 Oumuamua, 10 Centaurian, 15 Exertian card slots). Partial prototype mechanics: capsules, rotation observations, fossils, delayed messages and danger. Exact boards, reward choices, species-specific rival actions and payouts are NOT verified.
-- Seven numbered project cards with source-checked core behavior: 1–4 visits, 9 two launches, 17 asteroid data, 29 three signals. Income/discard/signal corners, publicity, mission payouts and target-selection/timing remain approximations. All other card slots are original substitutes, not verified.
-- Version-specific local saves; backup-v0.4 and earlier branches preserve the previous versions.
+## Changes from v0.6
+- 20 of 138 numbered project cards have partial source-based mechanics (previously 7). New: #11, #19, #25–28, #50, #89, #118, #120, #122, #127, #133.
+- Interactive choices for draws, probe-sector targeting and sequential market/deck signals; temporary free moves and asteroid discount; endgame asteroid condition; card return on conditional signal.
+- Rival telescope/computer tech tiles are consumable; market edge and sector prioritization revised.
+- Market can refill from recycled project cards when deck is exhausted.
+- Separate v0.7 local save. Previous source preserved in backup-v0.6.
 
 ## Verification
-v0.5 passed 25 simulated games / 1,402 assertions. v0.5.1 passed 25 simulated games / 1,530 assertions, including targeted reference card and species tests. These are mock-DOM tests, not native Safari or live deployment verification. No full equivalence test against physical SETI.
+12 complete simulated games and 1,538 assertions with a mock DOM, including targeted tests for PLATO, Lightsail, Lagrange Point, Grant, SKA, Amateur Astronomers and rival consumable tech. Not tested on native Safari or deployed Vercel.
 
-## Source and remaining work
-Official designer: https://www.czechgames.com/news/designing-setis-solo-mode
-Rules summaries: https://ludex.dev/seti/solo/ ; https://ludex.dev/seti/aliens/ ; https://ludex.dev/seti/scoring/ ; https://ludex.dev/seti/cards/
-Card catalog: https://github.com/Ender-Wiggin2019/seti and https://boardgamegeek.com/filepage/308653/cards-of-the-base-game-seti — listing found but underlying data files not retrievable/verified in this session; no authorization to redistribute card art or complete text established.
-Need exact mechanical card data, printed board layouts and all rewards, official objective/card/track details, timing and choice validation, and browser playtesting before any claim of complete fidelity.
+## Fidelity limits
+118 project card slots and all 55 alien card slots still use original substitute effects. Even the 20 reference cards have provisional corner effects, some rewards, target timing and board dependencies. Exact rotating-disc geometry, planet/sector rewards, individual rival card priorities, objective tiles and alien payouts are not verified. The game is not identical to SETI. The user can use the existing Vercel project if GitHub auto-deploy is configured; deployment status not confirmed.
+
+## References
+- https://www.czechgames.com/games/seti-search-for-extraterrestrial-intelligence
+- https://boardgamegeek.com/thread/3392878/official-faq-plus-cards-clarification
+- https://ludex.dev/seti/cards/
+- https://ludex.dev/seti/solo/
+- https://ludex.dev/seti/signals/
+- https://github.com/Ender-Wiggin2019/seti — catalog; full mechanical data not verified in this session.
+- https://boardgamegeek.com/filepage/308653/cards-of-the-base-game-seti — card spreadsheet listing; not yet independently verified.
