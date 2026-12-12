@@ -1,4 +1,4 @@
-# Perfect Cover Up v1.2 — Cinematic HUD
+# Alien ใจฟู v1.6 — First Contact
 
 Unofficial browser strategy game inspired by SETI, previously Signal Frontier. Original space-opera HUD and SVG artwork; no franchise logos or official card artwork. Static HTML/JavaScript, local saves, no external AI API.
 
@@ -41,3 +41,7 @@ Rebuilt the live HUD to put player/rival portraits, actual resource values, phas
 - Multiple rivals are a custom free-for-all adaptation of the solo engine, not official SETI multiplayer rules. Sector ties favor the closing player when tied for first, and up to two losing signals carry forward; gold tile capacity and neutral marker handling generalized. Balance against human strategies not yet calibrated, and existing card-effect approximations remain.
 - Existing single-rival save format supported; new multi-rival saves use the same local key. The prior v1.4 version cannot read multi-rival saves. Backup branch backup-v1.4.
 - Final mock-DOM regression: 20 solo games / 2,941 assertions, 20 multi-rival games / 2,787 assertions across 2/3 AI, Classic/Tactical and all five levels. Run `node tests/engine.test.cjs` and `node tests/multi-rival.test.cjs`. Native iPad Safari rendering and Vercel production deployment not verified.
+
+## v1.6 — Alien ใจฟู / First Contact
+New bilingual serious sci-fi identity, orbital radio-dish wordmark and favicon, Thai/English title menu, interactive home configuration for 1–3 AI and five difficulty levels (default 3), Classic/Tactical selection, and transfer into the existing commander selection. Name updated in the HUD, setup, archive and rules. Existing motion system, game engine and local save key unchanged.
+Artwork pack `alien-jaifoo-art.json` contains 30 validated WebP images, with a newly generated clean observatory hero scene and four related card scene crops; 25 existing images retained. Import from Settings or upload beside index.html for server delivery. The new pack is not committed by the connector; legacy packs remain supported. No new commander or planet assets are included in this revision. All 40 mock-DOM regression games passed (5,728 engine checks), plus four branding/configuration checks. Production deployment and real Safari rendering not verified.
