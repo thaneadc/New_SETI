@@ -1,4 +1,4 @@
-# Alien ใจฟู v1.6 — First Contact
+# Alien ใจฟู v1.7 — Orbital Contact
 
 Unofficial browser strategy game inspired by SETI, previously Signal Frontier. Original space-opera HUD and SVG artwork; no franchise logos or official card artwork. Static HTML/JavaScript, local saves, no external AI API.
 
@@ -45,3 +45,7 @@ Rebuilt the live HUD to put player/rival portraits, actual resource values, phas
 ## v1.6 — Alien ใจฟู / First Contact
 New bilingual serious sci-fi identity, orbital radio-dish wordmark and favicon, Thai/English title menu, interactive home configuration for 1–3 AI and five difficulty levels (default 3), Classic/Tactical selection, and transfer into the existing commander selection. Name updated in the HUD, setup, archive and rules. Existing motion system, game engine and local save key unchanged.
 Artwork pack `alien-jaifoo-art.json` contains 30 validated WebP images, with a newly generated clean observatory hero scene and four related card scene crops; 25 existing images retained. Import from Settings or upload beside index.html for server delivery. The new pack is not committed by the connector; legacy packs remain supported. No new commander or planet assets are included in this revision. All 40 mock-DOM regression games passed (5,728 engine checks), plus four branding/configuration checks. Production deployment and real Safari rendering not verified.
+
+## v1.7 — Orbital Contact
+Removed duplicate home-screen quick setup. New Game and Skirmish still open commander selection (1–3 AI; 3-star default). Animated orbital-station background, beacon lighting, spacecraft flyby, parallax and menu animation. New artwork pack `alien-jaifoo-art-v17.json` uses the user-provided station image and retains the remaining 29 existing assets; import through Settings or place the file beside index.html. Pack not committed; older packs compatible.
+Thai (default) / English selector on home and Settings, persisted locally independently of save data. Presentation-only localization for static and generated labels, card titles/effects, tech, rules, HUD, logs, dialogs, and animation telemetry. 635 phrase entries (including 193 translated card titles); proper names/acronyms preserved. Thai and English search supported. Native browser file-picker language depends on device. Translation and actual Safari layout not exhaustively reviewed. Final mock-DOM regression: 40 games / 5,728 checks, plus translation samples and text-node switching. Production deployment not verified.
