@@ -1,0 +1,11 @@
+// Run: node tests/engine.test.cjs
+const fs = require('node:fs');
+const path = require('node:path');
+const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+const code = html.split('<script>')[1].split('</script>')[0];
+const nodes = {}; let saved = null;
+const doc = { getElementById(id) { return nodes[id] ?? (nodes[id] = {innerHTML:'',textContent:'',value:'1',hidden:false,showModal(){},close(){}}); } };
+const storage = {getItem:()=>saved,setItem:(k,v)=>{saved=v}};
+const suite = "{let auditChecks=0;function ck(v,m){if(!v)throw Error(m);auditChecks++}init('3','tactical',81,3);showScreen('game');let auditSnap=JSON.stringify([s.p,s.deck,s.market,s.round,s.signals]);ck(Number($('deckLive').textContent)===s.deck.length,'deck');ck(Number($('discardLive').textContent)===s.discard.length,'discard');ck($('techReady').textContent==='0 / 12','tech');ck(($('map').innerHTML.match(/class=\"map-cell\"/g)||[]).length===24,'cells');ck(($('map').innerHTML.match(/class=\"sector-label\"/g)||[]).length===8,'sector labels');ck($('map').innerHTML.includes('solar-halo'),'sun');selectSector(3);ck(sector===3,'select sector');selectTacticalTab('tech');ck(!$('pane-tech').hidden&&$('pane-intel').hidden&&techExpanded,'tech tab');selectTacticalTab('market');ck(!$('pane-market').hidden&&$('pane-tech').hidden,'market tab');selectTacticalTab('log');ck(!$('pane-log').hidden,'log tab');toggleMapFocus();ck(mapFocus&&$('deckLayout').className.includes('tactical-focus'),'focus');render();ck(mapFocus&&$('deckLayout').className.includes('tactical-focus'),'persist');focusHand();ck(!mapFocus,'hand exit');toggleMapFocus();selectTacticalTab('tech');ck(!mapFocus,'tech exit');ck(auditSnap===JSON.stringify([s.p,s.deck,s.market,s.round,s.signals]),'unchanged state');ck(translateUI('Expand map','th')==='ขยายแผนที่','Thai');let p=s.p[0];p.pendingIncome=0;p.vp=25;s.turnPhase='main';render();ck($('gold').innerHTML.includes('disabled'),'gold disabled main');s.turnPhase='free';render();ck(turnUI().includes('Choose gold scoring tile'),'gold navigation');ck(turnUI().includes('disabled>End Turn'),'gold end turn disabled');ck(validateState(s),'valid state');return {checks:auditChecks}}";
+const result = new Function('document','localStorage','setTimeout',code+'\n'+suite)(doc,storage,f=>f());
+console.log(JSON.stringify(result,null,2));
