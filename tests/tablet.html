@@ -1,0 +1,34 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>SETI tablet playtest</title>
+<style>body{background:#101b29;color:white;font:16px system-ui}iframe{width:100%;height:100%;border:0}article{position:relative;overflow:hidden;margin:12px 0}article iframe{position:absolute;top:0;left:0;transform-origin:top left}output{display:block;padding:8px;white-space:pre-wrap}</style>
+<h1>Tablet playtest · Alien ใจฟู</h1><p>Isolated games. Checks both tablet orientations using the game controls.</p><main></main>
+<script>
+async function testGame(){
+ const tick=ms=>new Promise(r=>setTimeout(r,ms));
+ function click(q){const el=document.querySelector(q);if(!el||el.disabled)throw Error('Unavailable '+q);el.click()}
+ const checks=[];function ok(v,name){if(!v)throw Error(name);checks.push(name)}
+ try{
+ click('[onclick="openSetup(\'classic\')"]');click('[onclick="launchMission()"]');await tick(100);
+ ok(document.querySelectorAll('.world-row').length===8,'8 planets');
+ click('[onclick="worldSheet(3)"]');ok(document.querySelector('#survey').open,'Mars detail');click('#survey .board-primary');
+ click('#stellar button');ok(document.querySelector('#survey').open,'star detail');click('#survey .board-primary');
+ click('#tab-tech');ok(document.querySelector('#pane-tech').getBoundingClientRect().width>0,'research drawer');click('#pane-tech .panel-close');
+ click('#commandPages [data-key="systems"]');ok(document.querySelector('#computer').getBoundingClientRect().width>0,'computer');click('#commandPages [data-key="main"]');
+ click('[onclick*="skipIncome"]');for(let i=0;i<80&&document.querySelector('#actions .action-launch').disabled;i++)await tick(100);
+ click('#actions .action-launch');ok(document.querySelector('#probes').textContent.includes('1'),'probe launched');
+ const box=document.querySelector('#map').getBoundingClientRect();ok(box.width>250&&box.height>160,'visible map');
+ ok(document.documentElement.scrollHeight<=innerHeight+2 && document.documentElement.scrollWidth<=innerWidth+2,'no page overflow');
+ parent.postMessage({checks,width:innerWidth,height:innerHeight,map:[Math.round(box.width),Math.round(box.height)]},'*');
+ }catch(e){parent.postMessage({checks,width:innerWidth,height:innerHeight,error:String(e)},'*')}
+}
+(async()=>{
+ const html=await(await fetch('../index.html')).text();
+ for(const [width,height] of [[1366,940],[1024,1260]]){
+ const article=document.createElement('article'),frame=document.createElement('iframe'),out=document.createElement('output');
+ const scale=Math.min(.69,(document.documentElement.clientWidth-30)/width);article.style.cssText='width:'+width*scale+'px;height:'+height*scale+'px';
+ frame.style.cssText='width:'+width+'px;height:'+height+'px;transform:scale('+scale+')';frame.setAttribute('sandbox','allow-scripts');
+ out.textContent=width+' × '+height+' · testing';document.querySelector('main').append(out,article);article.append(frame);
+ window.addEventListener('message',e=>{if(e.source===frame.contentWindow&&e.data?.checks)out.textContent=JSON.stringify(e.data)});
+ frame.srcdoc=html.replace('<head>','<head><base href="'+new URL('../',location.href)+'">').replace('</body>','<script>('+testGame.toString()+')()<\/script></body>');
+ }
+})()
+</script></html>
