@@ -1108,8 +1108,15 @@ function installFlight(){
      ctx.beginPath();ctx.ellipse(cx,cy,rx*max,ry*max,0,a,b);ctx.ellipse(cx,cy,rx*min,ry*min,0,b,a,true);ctx.closePath();ctx.fillStyle=fill;ctx.fill();ctx.strokeStyle=edge;ctx.lineWidth=.8;ctx.stroke()
    }
    glow(cx,cy,rx*1.19,'#3360ad80');
+   function rim(r,color,size,blur=0){
+     ctx.save();ctx.strokeStyle=color;ctx.lineWidth=size;ctx.shadowBlur=blur;ctx.shadowColor=color;
+     ctx.beginPath();ctx.ellipse(cx,cy,rx*r,ry*r,0,0,tau);ctx.stroke();ctx.restore()
+   }
+   rim(.991,'#418aff',6,22);
+   rim(1.002,'#9aeaFF',1.3,7);
+   const enamel=gradient(cx,cy-ry,ry*2,'#2978ac','#06152a');
    for(let j=0;j<50;j++){
-     const a=tau*(j/50-.25);wedge(a-.062,a+.062,.908,1,j%10===0?'#d89b43':'#102b48','#45739a');
+     const a=tau*(j/50-.25);wedge(a-.062,a+.062,.908,1,j%10===0?'#ffbc4b':enamel,'#45739a');
      const [X,Y]=pt(a,.954);ink(j||50,X,Y,Math.min(12,rx*.046),j%10?white:'#291604','center')
    }
    s.p.forEach((p,i)=>disc(...pt(tau*(p.vp/50-.25),.902-i*.022),5,rivalColors[i],white));
@@ -1120,13 +1127,13 @@ function installFlight(){
      const team=s.signalOrder?.[k]||[];
      for(let j=0;j<3;j++){
        const [u,v]=pt(a+.078*(j-1),.846),col=j<sum(s.signals[k])?rivalColors[team[j]??s.signals[k].findIndex(Boolean)]:'#147ea3';
-       disc(u,v+3,6,'#061323');disc(u,v,6,col,ice)
+       disc(u,v+4,7,'#020c19',col);disc(u,v,7,col,ice);disc(u-2,v-2,3,'#ffffff42');disc(u-2,v-3,1,'#ffffffcf')
      }
      const [sx,sy]=pt(a+.24,.846);ink('S'+(k+1),sx,sy,12,white,'center');
      target(X-24,Y-19,48,38,'S'+(k+1),()=>starSheet(k));target(sx-16,sy-15,32,30,'S'+(k+1),()=>starSheet(k));
      for(let r=1;r<=3;r++){
        const q={r,k},[u,v]=point(q),active=dest?.k===k&&dest.r===r,shade=ctx.createRadialGradient(cx,cy,0,cx,cy,rx);
-       shade.addColorStop(0,'#f29738');shade.addColorStop(.32,'#824630bc');shade.addColorStop(.66,'#23334bda');shade.addColorStop(1,'#090e21');
+       shade.addColorStop(0,'#f29738');shade.addColorStop(.32,'#c55718b8');shade.addColorStop(.66,'#23334bb0');shade.addColorStop(1,'#090e21');
        wedge(a-b,a+b,[0,.183,.414,.61][r],[0,.41,.606,.786][r],active?'#935124':discGap(r,k)?'#040b168c':shade,active?gold:'#ac9980');
        if(asteroid(q))for(let j=0;j<8;j++)disc(u+Math.cos(j*2.4)*(3+j*1.8),v+Math.sin(j*2.4)*(4+j),2+(j%4),'#937966','#dec9ad');
        else if(!at(q))disc(u,v,3.7,'#183449','#99dbef');
@@ -1134,9 +1141,12 @@ function installFlight(){
        target(u-21,v-20,42,40,'R'+r+' S'+(k+1),()=>node(r,k))
      }
    }
+   [.183,.414,.61,.79,.902].forEach((r,i)=>{
+     rim(r,'#040c1c',3);rim(r-.004,i<3?'#ffbb67':'#89dfff',1,5)
+   });
    const sun=Math.min(rx,ry)*.155;glow(cx,cy,sun*3.3,'#ff8a0d');const grad=ctx.createRadialGradient(cx-sun*.34,cy-sun*.38,0,cx,cy,sun);
    grad.addColorStop(0,'#fffbc2');grad.addColorStop(.6,'#ff9606');grad.addColorStop(.91,'#d94802');grad.addColorStop(1,'#ffed7d');disc(cx,cy,sun,grad,gold);
-   for(let j=0;j<125;j++){const a=j*2.39,r=sun*Math.sqrt(j/126);disc(cx+r*Math.cos(a),cy+r*Math.sin(a),.6+j%4*.33,j%2?'#ffea8266':'#cf39004d')}
+   for(let j=0;j<720;j++){const a=j*2.39,r=sun*Math.sqrt(j/721)*(.95+.1*Math.sin(j*91));disc(cx+r*Math.cos(a),cy+r*Math.sin(a),.6+j%4*.33,j%2?'#ffea8266':'#cf39004d')}
    target(cx-sun,cy-sun,2*sun,2*sun,'Zoom',()=>{zoom=!zoom;previous.clear();repaint()});
    function moving(key,q){
      const to=point(q),old=previous.get(key);if(!old||old.to[0]!==to[0]||old.to[1]!==to[1])previous.set(key,{from:old?.to||to,to,at:t});
@@ -1175,7 +1185,13 @@ function installFlight(){
      token('scan',X+W-17,Y+19,20);
      ink(translateUI(card.name),X+W/2,Y+H*.55,15,white,'center',W-10);
      paint(X+3,Y+H*.66,W-6,H*.19,'#d0e0e8',null,3);
-     ink(translateUI(cardEffectText(card)),X+W/2,Y+H*.755,13,'#112638','center',W-11);
+     const effect=translateUI(cardEffectText(card));
+     ctx.font='600 13px sans-serif';
+     if(ctx.measureText(effect).width>W-11 && H>130){
+       const words=effect.split(' '),half=effect.length/2;
+       const split=words.slice(1).reduce((best,_,j)=>{const a=words.slice(0,j+1).join(' ').length;return Math.abs(a-half)<Math.abs(best-half)?a:best},0)||Math.ceil(half);
+       [effect.slice(0,split),effect.slice(split).trim()].forEach((line,j)=>ink(line,X+W/2,Y+H*(.71+j*.09),Math.min(12,H*.084),'#112638','center',W-11))
+     }else ink(effect,X+W/2,Y+H*.755,13,'#112638','center',W-11);
      ink(L('รายได้','Income')+' · '+translateUI(RES[card.inc]||'—'),X+W/2,Y+H*.924,12,gold,'center',W-10);
      target(X,Y,W,H,card.name,()=>inspectCard(id))
    })
@@ -1191,7 +1207,7 @@ function installFlight(){
    paint(x,y,w,h,'#051421f5','#6491a7');
    const cols=portrait?4:1,rows=8/cols,tab=portrait?1:2,step=(h-12)/(rows+tab+3);
    const prompt=s.ended?L('คะแนนรวม','Final score'):busy?L('ตาคู่แข่ง','Rival turn'):pending?L('เลือกผลลัพธ์ต่อ','Resolve choices'):p.pendingIncome?L('แตะการ์ดเพื่อสอด • ข้าม ›','Tap card for income • Skip ›'):s.turnPhase==='free'?L('จบเทิร์น','End turn'):L('คำสั่งหลัก • เลือก 1','Choose one action');
-   button(x+6,y+5,w-12,step-4,prompt,busy?null:s.ended?showEnd:pending?()=>changeSheet('choices'):p.pendingIncome?()=>freeAction('skipIncome'):s.turnPhase==='free'?endTurn:null,true);
+   button(x+6,y+5,w-12,step-4,prompt,busy?null:s.ended?showEnd:pending?()=>changeSheet(goldDue()&&s.turnPhase==='free'&&!s.cardEffect&&!s.traceQueue.length?'intel':'choices'):p.pendingIncome?()=>freeAction('skipIncome'):s.turnPhase==='free'?endTurn:null,true);
    options.forEach(([key,name,price,arg],j)=>{
      const X=x+6+j%cols*(w-8)/cols,Y=y+5+(1+Math.floor(j/cols))*step,W=(w-8)/cols-4;
      const enabled=!busy&&(key==='tech'||avail(0,key,arg));
@@ -1225,7 +1241,7 @@ function installFlight(){
    paint(6,ty,main-12,track-5,'#081a2bea','#628ca8');
    const p=s.p[0],progress=main*.36;
    ink(L('คะแนน','VP')+'   '+p.vp,17,ty+track*.45,14,gold);
-   for(let i=0;i<3;i++){const x=88+i*(progress-87)/3;disc(x,ty+track*.45,14,p.vp>=[25,50,70][i]?'#9d6214':'#173046',gold);ink([25,50,70][i],x,ty+track*.45,12,gold,'center')}
+   ctx.fillStyle='#699ab3';ctx.fillRect(88,ty+track*.45-1,2*(progress-87)/3,2);for(let i=0;i<3;i++){const x=88+i*(progress-87)/3;disc(x,ty+track*.45,14,p.vp>=[25,50,70][i]?'#9d6214':'#173046',gold);ink([25,50,70][i],x,ty+track*.45,12,gold,'center')}
    ink(L('เอเลียน','Aliens')+' '+s.discoveries+'/2',progress,ty+track*.45,14,ice);
    const status=$('status').textContent;
    ink(status,main-17,ty+track*.45,14,white,'right',main-progress-118);
