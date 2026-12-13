@@ -8,16 +8,24 @@ async function testGame(){
  const checks=[];function ok(v,name){if(!v)throw Error(name);checks.push(name)}
  try{
  click('[onclick="openSetup(\'classic\')"]');click('[onclick="launchMission()"]');await tick(100);
- ok(document.querySelectorAll('.world-row').length===8,'8 planets');
- click('[onclick="worldSheet(3)"]');ok(document.querySelector('#survey').open,'Mars detail');click('#survey .board-primary');
- click('#stellar button');ok(document.querySelector('#survey').open,'star detail');click('#survey .board-primary');
- click('#tab-tech');ok(document.querySelector('#pane-tech').getBoundingClientRect().width>0,'research drawer');click('#pane-tech .panel-close');
- click('#commandPages [data-key="systems"]');ok(document.querySelector('#computer').getBoundingClientRect().width>0,'computer');click('#commandPages [data-key="main"]');
- click('[onclick*="skipIncome"]');for(let i=0;i<80&&document.querySelector('#actions .action-launch').disabled;i++)await tick(100);
- click('#actions .action-launch');ok(document.querySelector('#probes').textContent.includes('1'),'probe launched');
- const box=document.querySelector('#map').getBoundingClientRect();ok(box.width>250&&box.height>160,'visible map');
- ok(document.documentElement.scrollHeight<=innerHeight+2 && document.documentElement.scrollWidth<=innerWidth+2,'no page overflow');
- parent.postMessage({checks,width:innerWidth,height:innerHeight,map:[Math.round(box.width),Math.round(box.height)]},'*');
+ const canvas=document.getElementById('flight'),box=canvas.getBoundingClientRect();
+ const tap=async(x,y)=>{
+  for(const type of ['pointerdown','pointerup'])canvas.dispatchEvent(new PointerEvent(type,{clientX:x,clientY:y,pointerId:1,bubbles:true}));
+  await tick(140)
+ };
+ ok(canvas.dataset.ready==='true','Canvas ready');
+ const w=box.width,h=box.height,vertical=w<h,top=vertical?78:Math.max(64,h*.08),mw=vertical?w:w*.802;
+ const chart=h-top-(vertical?.473:.237)*h-Math.max(48,h*.065)-15;
+ const y=vertical?top+chart+6+Math.max(48,h*.065):top+3;
+ const step=((vertical?h*.266:h-top-8)-12)/(vertical?6:13);
+ const x=vertical?w/8:w*.90;
+ await tap(mw*.09,top+chart*.84);ok(document.querySelector('#survey').open,'Mars');click('#survey .board-primary');
+ await tap(mw*.5,top+3+chart*(.52-.462*.846));ok(document.querySelector('#survey').open,'star board');click('#surveyClose');
+ await tap(mw*.12,h*.89);ok(document.querySelector('#inspect').open,'card');document.querySelector('#inspect').close();
+ await tap(x,y+5+step*.5);await tick(1800);
+ await tap(x,y+5+step*1.5);ok(document.querySelector('#probes button.on'),'launch');
+ ok(document.documentElement.scrollHeight<=innerHeight+2&&document.documentElement.scrollWidth<=innerWidth+2,'no page overflow');
+ parent.postMessage({checks,width:innerWidth,height:innerHeight,canvas:[Math.round(box.width),Math.round(box.height)]},'*');
  }catch(e){parent.postMessage({checks,width:innerWidth,height:innerHeight,error:String(e)},'*')}
 }
 (async()=>{
@@ -28,7 +36,7 @@ async function testGame(){
  frame.style.cssText='width:'+width+'px;height:'+height+'px;transform:scale('+scale+')';frame.setAttribute('sandbox','allow-scripts');
  out.textContent=width+' × '+height+' · testing';document.querySelector('main').append(out,article);article.append(frame);
  window.addEventListener('message',e=>{if(e.source===frame.contentWindow&&e.data?.checks)out.textContent=JSON.stringify(e.data)});
- frame.srcdoc=html.replace('<head>','<head><base href="'+new URL('../',location.href)+'">').replace('</body>','<script>('+testGame.toString()+')()<\/script></body>');
+ frame.srcdoc=html.replace('canvas.setPointerCapture(e.pointerId)','if(e.isTrusted)canvas.setPointerCapture(e.pointerId)').replace('<head>','<head><base href="'+new URL('../',location.href)+'">').replace('</body>','<script>('+testGame.toString()+')()<\/script></body>');
  }
 })()
 </script></html>
