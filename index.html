@@ -824,14 +824,14 @@ const ART_KEYS=['hero','commander0','commander1','commander2','commander3','flig
 const EXTRA_ART=['webb','hubble','voyager','pioneer','dish','array','infrared','observatory','rover','lander','sail','rocket','fossil','relic','waveform','team'].map(k=>'card_'+k);
 // Scenes are keyed by printed ID so localized titles and deck order cannot change artwork.
 const sceneSheets=new Map([["scene_39",0],["scene_128",0],["scene_136",0],["scene_64",0],["scene_45",0],["scene_46",0],["scene_122",0],["scene_97",0],["scene_55",0],["scene_129",0],["scene_123",0],["scene_70",0],["scene_15",0],["scene_38",0],["scene_43",0],["scene_56",0],["scene_48",1],["scene_49",1],["scene_115",1],["scene_80",1],["scene_8",1],["scene_88",1],["scene_73",1],["scene_124",1],["scene_116",1],["scene_138",1],["scene_98",1],["scene_53",1],["scene_16",1],["scene_68",1],["scene_57",1],["scene_99",1],["scene_126",2],["scene_12",2],["scene_100",2],["scene_75",2],["scene_9",2],["scene_65",2],["scene_107",2],["scene_71",2],["scene_90",2],["scene_91",2],["scene_121",2],["scene_4",2],["scene_86",2],["scene_66",2],["scene_93",2],["scene_11",2],["scene_19",3],["scene_30",3],["scene_105",3],["scene_18",3],["scene_134",3],["scene_27",3],["scene_81",3],["scene_59",3],["scene_79",3],["scene_29",3],["scene_82",3],["scene_6",3],["scene_35",3],["scene_23",3],["scene_40",3],["scene_28",3],["scene_69",4],["scene_25",4],["scene_102",4],["scene_51",4],["scene_130",4],["scene_109",4],["scene_2",4],["scene_34",4],["scene_22",4],["scene_14",4],["scene_32",4],["scene_20",4],["scene_7",4],["scene_77",4],["scene_92",4],["scene_76",4],["scene_95",5],["scene_127",5],["scene_89",5],["scene_135",5],["scene_10",5],["scene_62",5],["scene_133",5],["scene_120",5],["scene_17",5],["scene_52",5],["scene_13",5],["scene_1",5],["scene_119",5],["scene_114",5],["scene_112",5],["scene_118",5],["scene_94",6],["scene_74",6],["scene_110",6],["scene_42",6],["scene_87",6],["scene_37",6],["scene_61",6],["scene_111",6],["scene_104",6],["scene_84",6],["scene_36",6],["scene_24",6],["scene_72",6],["scene_137",6],["scene_78",6],["scene_108",6],["scene_63",7],["scene_41",7],["scene_113",7],["scene_31",7],["scene_132",7],["scene_50",7],["scene_85",7],["scene_106",7],["scene_96",7],["scene_131",7],["scene_101",7],["scene_26",7],["scene_125",7],["scene_60",7],["scene_58",7],["scene_44",7],["scene_5",8],["scene_33",8],["scene_21",8],["scene_54",8],["scene_47",8],["scene_3",8],["scene_103",8],["scene_83",8],["scene_67",8],["scene_117",8],["scene_ET.20",8],["scene_ET.17",8],["scene_ET.12",8],["scene_ET.13",8],["scene_ET.16",8],["scene_ET.14",8],["scene_ET.18",9],["scene_ET.19",9],["scene_ET.15",9],["scene_ET.11",9],["scene_ET.34",9],["scene_ET.36",9],["scene_ET.32",9],["scene_ET.38",9],["scene_ET.33",9],["scene_ET.37",9],["scene_ET.35",9],["scene_ET.39",9],["scene_ET.40",9],["scene_ET.31",9],["scene_ET.7",9],["scene_ET.10",9],["scene_ET.5",10],["scene_ET.1",10],["scene_ET.8",10],["scene_ET.4",10],["scene_ET.3",10],["scene_ET.9",10],["scene_ET.2",10],["scene_ET.6",10],["scene_ET.22",10],["scene_ET.29",10],["scene_ET.23",10],["scene_ET.30",10],["scene_ET.28",10],["scene_ET.27",10],["scene_ET.25",10],["scene_ET.26",10],["scene_ET.24",11],["scene_ET.21",11],["scene_ET.52",11],["scene_ET.50",11],["scene_ET.45",11],["scene_ET.42",11],["scene_ET.43",11],["scene_ET.51",11],["scene_ET.47",11],["scene_ET.49",11],["scene_ET.54",11],["scene_ET.53",11],["scene_ET.48",11],["scene_ET.44",11],["scene_ET.41",11],["scene_ET.55",11],["scene_ET.46",12]]);
-const scenes=new Map(), sceneLoads=new Map(), sceneFallback=new Map();
+const scenes=new Map(), sceneLoads=new Map();
 function cardArtKey(c){
  const key='scene_'+c.printedId;
  if(!sceneSheets.has(key))return legacyCardArt(c);
- sceneFallback.set(key,c);
+
  return key
 }
-function loadSheet(n){
+function loadSheet(n,attempt=0){
  if(sceneLoads.has(n)||typeof window==='undefined')return;
  const request=fetch('art/orbit21/'+n+'.json').then(r=>{
    if(!r.ok)throw Error('Card art '+r.status);
@@ -845,7 +845,7 @@ function loadSheet(n){
      if(sceneSheets.get(key)===n&&scenes.has(key)){img.hidden=false;img.src=scenes.get(key);if(img.nextElementSibling)img.nextElementSibling.hidden=true}
    }
    if(screen==='game')flightView?.refresh()
- }).catch(err=>{console.warn('Card illustration unavailable',n,err);setTimeout(()=>sceneLoads.delete(n),5000)});
+ }).catch(err=>{console.warn('Card illustration unavailable',n,err);setTimeout(()=>{sceneLoads.delete(n);if(attempt<2)loadSheet(n,attempt+1)},1500*(attempt+1))});
  sceneLoads.set(n,request)
 }
 function legacyCardArt(c){let n=c.name.toLowerCase(),rules=[[/james webb|\bjwst\b/,'webb'],[/hubble/,'hubble'],[/voyager/,'voyager'],[/pioneer|galileo|juno|cassini/,'pioneer'],[/herschel|spitzer|infrared|wise|akari/,'infrared'],[/\balma\b|square kilometre|very large array|lofar|meerkat|array/,'array'],[/breakthrough listen|arecibo|green bank|parkes|radio|dish|antenna/,'dish'],[/kepler|plato|tess|observatory|telescope|astronom/,'observatory'],[/rover|perseverance|curiosity|opportunity/,'rover'],[/dragonfly|land(er|ing)|moon|lunar/,'lander'],[/sail|slingshot/,'sail'],[/rocket|falcon|launch/,'rocket'],[/fossil|oumuamua/,'fossil'],[/anomaly|artifact|relic|mascamite/,'relic'],[/signal|frequency|spectrum|spectr|transmission/,'waveform'],[/grant|program|conference|outreach|press|team|statement/,'team']];for(let [re,k] of rules)if(re.test(n)&&artUrl('card_'+k))return 'card_'+k;let pools={research:['dish','array','infrared','observatory','hubble','webb'],flight:['voyager','pioneer','sail','rocket','rover','lander'],signal:['waveform','dish','array'],data:['waveform','team','infrared'],mission:['team','pioneer','voyager','lander'],recon:['rover','observatory','lander','dish'],alien:['fossil','relic'],anomaly:['relic','fossil','waveform']},category=artCategory(c),pool=[...(pools[category]||[]).map(k=>'card_'+k),category].filter(k=>artUrl(k));return pool.length?pool[(c.id*17+Math.floor(c.id/7))%pool.length]:category}
@@ -853,12 +853,12 @@ const ART_KEY='pcu-cinematic-v1';let currentArt=null,inspectedId=null;
 function artCategory(c){let n=c.name||'';if(c.species>=0)return ['alien','anomaly','alien','signal','anomaly'][c.species]||'alien';if(/telescope|array|observator|antenna|radar|scan|radio/i.test(n))return 'research';if(/signal|frequency|spectr|transmission/i.test(n))return 'signal';if(/data|computer|archive|algorithm|software|network|analy/i.test(n))return 'data';if(/mission|program|grant|statement|conference|public/i.test(n))return 'mission';if(/flyby|probe|launch|orbital|orbit|spacecraft|sail|voyager|pioneer|lander|rover|slingshot/i.test(n))return 'flight';return ['recon','research','flight','data','mission','signal'][c.id%6]}
 function validateArt(p){if(!p||p.version!==1||!p.assets||typeof p.assets!=='object')throw Error('Invalid art pack');let a={};for(let k of [...ART_KEYS,...EXTRA_ART]){let v=p.assets[k];if(v===undefined&&EXTRA_ART.includes(k))continue;if(typeof v!=='string'||v.length>1100000||!/^data:image\/webp;base64,[A-Za-z0-9+/]+={0,2}$/.test(v))throw Error('Missing or invalid artwork: '+k);a[k]=v}return {version:1,name:'Alien ใจฟู cinematic',brand:p.brand==='alien-jaifoo-v16'?p.brand:'legacy',menu:p.menu==='orbital-v17'?p.menu:'legacy',assets:a}}
 function artStatus(msg){$('artStatus').textContent=msg;$('homeArtStatus').textContent=msg;if(!currentArt)$('homeArtStatus').innerHTML='<span>'+esc(msg)+'</span> <button onclick="openSettings()">Install art</button>'}
+const loadingScene='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="360" height="240"><defs><linearGradient id="l" x2="1" y2=".5"><stop stop-color="#031020"/><stop offset=".55" stop-color="#18405c"/><stop offset="1" stop-color="#071829"/></linearGradient></defs><rect width="360" height="240" fill="url(#l)"/><path d="M145 118H215" stroke="#8beaff" stroke-width="2" stroke-dasharray="8 6"/></svg>').replace(/'/g,'%27');
 function artUrl(k){
  if(sceneSheets.has(k)){
    if(scenes.has(k))return scenes.get(k);
    loadSheet(sceneSheets.get(k));
-   const old=sceneFallback.get(k);
-   return (old&&currentArt?.assets?.[legacyCardArt(old)])||'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw=='
+   return loadingScene
  }
  return currentArt?.assets?.[k]||''
 }
