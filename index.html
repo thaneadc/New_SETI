@@ -1285,6 +1285,44 @@ function installFlight(){
      target(X,Y,W,H,card.name,()=>inspectCard(id))
    })
  }
+ let phaseKey='',phaseTime=0;
+ function turnRail(y,w,h,t,routeText){
+   const p=s.p[0],phase=s.turnPhase,passing=phase.startsWith('pass'),ai=busy||p.passed;
+   const names=[L('เสริมก่อน','Free action'),L('คำสั่งหลัก','Main action'),L('เสริมหลัง','Free action'),L('จบเทิร์น','End turn'),L('ตา AI','AI turn')];
+   let active=phase==='free'?2:1, hint=L('เลือกคำสั่งหลัก 1 ครั้ง • ทำคำสั่งเสริมก่อนได้','Choose 1 main action • Free actions allowed first');
+   if(phase==='free')hint=L('ใช้คำสั่งหลักแล้ว • ทำคำสั่งเสริมต่อหรือกดจบเทิร์น','Main action used • Take free actions or end turn');
+   if(passing){
+     active=3;names[3]=L('ผ่านรอบ','Pass round');
+     hint=phase==='passDiscard'?(ordinaryHand()>4?L('ทิ้งการ์ดปกติให้เหลือ 4 ใบ','Discard down to 4 ordinary cards'):L('ยืนยันการผ่านรอบ','Confirm passing this round')):phase==='passChoose'?L('เลือกการ์ดท้ายรอบ 1 ใบ','Choose one round card'):L('กดจบเทิร์นเพื่อรอรอบถัดไป','End turn to sit out this round')
+   }
+   if(['free','passReady'].includes(phase)&&goldDue()){names[active]=L('คะแนนทอง','Gold tile');hint=L('เลือกแผ่นคะแนนทองก่อนจบเทิร์น','Choose a gold tile before ending your turn')}
+   if(p.pendingIncome){active=0;names[0]=L('เลือกรายได้','Income');hint=L('แตะการ์ดเพื่อสอดเป็นรายได้ หรือเลือกข้าม','Tap a card for income or skip')}
+   if(s.cardEffect){names[active]=L('ผลการ์ด','Card effect');hint=L('ทำตามเงื่อนไขการ์ดที่ค้างอยู่','Resolve the pending card effect')}
+   if(s.traceQueue.length){names[active]=L('ร่องรอย','Trace');hint=L('เลือกตำแหน่งวางร่องรอย','Choose where to place the trace')}
+   if(ai){active=4;hint=p.passed?L('ผ่านรอบแล้ว • รอคู่แข่งเล่นจบ','Passed • Waiting for rivals to finish'):L('คู่แข่งกำลังเล่น','Rival in progress')}
+   if(s.ended){active=4;names[4]=L('จบเกม','Final score');hint=L('ดูคะแนนรวมและผู้ชนะ','Review the final scores')}
+   if(w<580){
+     if(active!==0)names[0]=L('เสริม','Free');
+     if(active!==1)names[1]=L('หลัก','Main');
+     if(active!==2)names[2]=L('เสริม','Free');
+   }
+   const key=active+names[active]+s.round;
+   if(key!==phaseKey){phaseKey=key;phaseTime=t}
+   const age=animationsEnabled()?Math.min(1,(t-phaseTime)/480):1;
+   const W=w-12,H=h-5,slot=(W-12)/5,bar=H*.57;
+   paint(6,y,W,H,gradient(6,y,H,'#102e45','#041220'),'#417c96');
+   names.forEach((name,j)=>{
+     const x=12+j*slot,now=j===active,optional=j===0&&active===1&&!passing,done=j<active&&!optional&&j!==0&&!passing&&!ai;
+     if(now){
+       paint(x,y+3,slot-9,bar-4,gradient(x,y,bar,'#87511d','#3e250f'),gold,5);
+       if(age<1){glow(x+9+(slot-25)*age,y+bar-2,17,'#ffd890aa');repaint()}
+     }
+     ink((done?'✓  ':'')+name,x+(slot-9)/2,y+bar*.54,Math.min(15,bar*.56),now?'#fff2c8':done?'#75e3ba':optional?ice:muted,'center',slot-18,now?800:600);
+     if(j<4)ink('›',x+slot-4,y+bar*.52,18,j<active?ice:'#56829a','center')
+   });
+   ink(routeText||hint,w/2,y+H*.795,Math.min(13,H*.28),ice,'center',W-22);
+   target(6,y,W,H,'Intel',()=>changeSheet('intel'))
+ }
  function commands(x,y,w,h,portrait){
    const p=s.p[0],q=p.probes.find(a=>a.id===sel),pl=at(q),pending=s.cardEffect||s.traceQueue.length||s.turnPhase.startsWith('pass')||goldDue()&&s.turnPhase==='free',market=DECK[s.market[marketPick]],marketSector=market?(market.sector+(marketOpposite?4:0))%8:-1;
    const options=[
@@ -1295,16 +1333,17 @@ function installFlight(){
    ];
    paint(x,y,w,h,'#051421f5','#6491a7');
    const cols=portrait?4:1,rows=8/cols,tab=portrait?1:2,step=(h-12)/(rows+tab+3);
-   const prompt=s.ended?L('คะแนนรวม','Final score'):busy?L('ตาคู่แข่ง','Rival turn'):pending?(s.traceQueue.length?L('วางร่องรอย ','Place trace ')+[L('เหลือง','Yellow'),L('ม่วง','Purple'),L('ฟ้า','Blue')][s.traceQueue[0]]:goldDue()&&!s.cardEffect?L('เลือกโบนัสทอง','Choose gold tile'):L('เลือกผลลัพธ์ต่อ','Resolve choices')):p.pendingIncome?L('เลือกการ์ดรายได้ (หรือข้าม)','Choose income card / skip'):s.turnPhase==='free'?L('จบเทิร์น','End turn'):L('คำสั่งหลัก • เลือก 1','Choose one action');
-   button(x+6,y+5,w-12,step-4,prompt,busy?null:s.ended?showEnd:pending?()=>changeSheet(goldDue()&&s.turnPhase==='free'&&!s.cardEffect&&!s.traceQueue.length?'intel':'choices'):p.pendingIncome?()=>changeSheet('choices'):s.turnPhase==='free'?endTurn:null,true);
+   const finishPass=s.turnPhase==='passReady'&&!goldDue()&&!s.traceQueue.length&&!s.cardEffect&&!p.pendingIncome;
+   const prompt=s.ended?L('คะแนนรวม','Final score'):busy?L('ตาคู่แข่ง','Rival turn'):finishPass?L('จบเทิร์น • ผ่านรอบ','End turn • Pass'):pending?(s.traceQueue.length?L('วางร่องรอย ','Place trace ')+[L('เหลือง','Yellow'),L('ม่วง','Purple'),L('ฟ้า','Blue')][s.traceQueue[0]]:goldDue()&&!s.cardEffect?L('เลือกโบนัสทอง','Choose gold tile'):L('เลือกผลลัพธ์ต่อ','Resolve choices')):p.pendingIncome?L('เลือกการ์ดรายได้ (หรือข้าม)','Choose income card / skip'):s.turnPhase==='free'?L('จบเทิร์น','End turn'):L('คำสั่งหลัก • เลือก 1','Choose one action');
+   button(x+6,y+5,w-12,step-4,prompt,busy?null:s.ended?showEnd:finishPass?endTurn:pending?()=>changeSheet(goldDue()&&['free','passReady'].includes(s.turnPhase)&&!s.cardEffect&&!s.traceQueue.length&&!p.pendingIncome?'intel':'choices'):p.pendingIncome?()=>changeSheet('choices'):s.turnPhase==='free'?endTurn:null,true);
    options.forEach(([key,name,price,arg],j)=>{
      const X=x+6+j%cols*(w-8)/cols,Y=y+5+(1+Math.floor(j/cols))*step,W=(w-8)/cols-4;
-     const enabled=!busy&&!s.ended&&(key==='tech'||avail(0,key,arg));
+     const enabled=!busy&&!s.ended&&(key==='tech'?p.tech.some((_,k)=>avail(0,'tech',k)):avail(0,key,arg));
      ctx.save();ctx.globalAlpha=enabled?1:.52;
      paint(X,Y,W,step-4,gradient(X,Y,step,'#16364a','#071627'),enabled?'#467894':'#2c4555');
      token(key,X+21,Y+step/2-2,22);ink(name,X+39,Y+(price?.32:.45)*step,15,white,'left',W-43);
      if(price)ink(price,X+39,Y+step*.68,12,muted,'left',W-43);ctx.restore();
-     target(X,Y,W,step-4,name,enabled?()=>key==='tech'?changeSheet('tech'):key==='land'?landFromConsole(arg):act(key,arg):null)
+     target(X,Y,W,step-4,name,(enabled||key==='tech'&&!busy&&!s.ended)?()=>key==='tech'?changeSheet('tech'):key==='land'?landFromConsole(arg):act(key,arg):null)
    });
    let Y=y+5+(rows+1)*step;
    const moving=q&&dest&&(dest.r!==q.r||dest.k!==q.k),canMove=!busy&&canFree(0)&&!s.traceQueue.length&&!p.pendingIncome&&(!s.cardEffect||s.cardEffect.type==='probeSignal')&&p.e+p.moves>=cost(p);
@@ -1322,24 +1361,24 @@ function installFlight(){
    ctx.setTransform(ratio,0,0,ratio,0,0);hit.length=0;
    ctx.fillStyle='#041020';ctx.fillRect(0,0,width,height);
    const portrait=width<height,H=width<650?128:94,main=portrait?width:width*.765;
-   const cards=height*(portrait?.205:.235),cmd=portrait?height*.258:0,track=65,chart=Math.max(100,height-H-cards-cmd-track-15);
+   const cards=height*(portrait?.205:.235),cmd=portrait?height*.258:0,track=height<800?90:98,chart=Math.max(100,height-H-cards-cmd-track-15);
    ctx.globalAlpha=.8;image(artUrl('board'),0,H,main,chart+track);ctx.globalAlpha=1;
    ctx.fillStyle='#03112b45';ctx.fillRect(0,H,main,chart+track);
    for(let i=0;i<180;i++)disc((i*991.17)%main,H+(i*53.873)%chart,.5+i%3*.24,'#cae9ff99');
    header(H);system(5,H+3,main-10,chart,t);
-   const ty=H+chart+6;
-   paint(6,ty,main-12,track-5,'#081a2bf5','#628ca8');
+   const ty=H+chart+6+track-45;
+   paint(6,ty,main-12,40,'#081a2bf5','#628ca8');
    const p=s.p[0],compact=main<600,half=main*.5,seg=(half-19)/3;
    ink(L('เป้าหมายทอง','GOLD MILESTONES'),15,ty+10,11,gold,'left',half-12,800);
    [25,50,70].forEach((v,i)=>{const x=15+i*seg;const claimed=i<p.gold.length,ready=!claimed&&p.vp>=v&&i<p.gold.length+goldDue();paint(x,ty+20,seg-4,18,claimed?'#6f551f':ready?'#a57527':'#112638',claimed||ready?gold:'#52697a',3);ink((claimed?'✓ ':ready?'! ':'')+v+' VP',x+(seg-4)/2,ty+29,11,ready||claimed?gold:muted,'center',seg-8,800)});
    ink(L('ร่องรอยของคุณ','YOUR TRACES')+'  •  '+L('เอเลียน','Aliens')+' '+s.discoveries+'/2',half+5,ty+10,11,ice,'left',half-10,800);
    const span=(half-20)/3;
    p.tr.forEach((v,i)=>{const X=half+7+i*span;diamond(X+6,ty+29,5,COL[i]);ink((compact?['Y','P','B'][i]:[L('เหลือง','Yellow'),L('ม่วง','Purple'),L('ฟ้า','Blue')][i])+' '+v,X+15,ty+29,11,COL[i],'left',span-12,800)});
-   const q=p.probes.find(a=>a.id===sel),routeInfo=q&&dest?route(q,dest,p):null,ready=routeInfo&&routeInfo.path.length;const status=(busy?L('AI กำลังเล่น','Rival turn'):p.pendingIncome?L('เลือกการ์ดเพื่อเพิ่มรายได้ หรือกดข้าม','Choose a card to add income, or skip'):ready?L('จุดหมาย R','Destination R')+dest.r+' / S'+(dest.k+1)+' · '+routeInfo.path.length+' '+L('ช่อง','steps')+' · '+routeInfo.cost+' '+L('หน่วยเคลื่อนที่','movement')+(routeInfo.cost>p.e+p.moves?' · '+L('พลังงานไม่พอ','insufficient energy'):''):s.traceQueue.length?L('วางร่องรอยก่อนจบเทิร์น','Place pending trace before ending turn'):s.turnPhase==='free'?L('ทำคำสั่งเสริมได้ หรือจบเทิร์น','Free actions available, or End turn'):s.turnPhase.startsWith('pass')?L('จัดการการ์ดก่อนจบรอบ','Resolve cards before passing'):L('เลือกคำสั่งหลัก 1 อย่าง','Choose one main action'));ink(status,15,ty+48,12,white,'left',main-28);
-   target(6,ty,main-12,track-5,L('ภารกิจและคะแนน','Intel and scoring'),()=>changeSheet('intel'));
+   const q=p.probes.find(a=>a.id===sel),routeInfo=q&&dest?route(q,dest,p):null,ready=routeInfo&&routeInfo.path.length;const status=(busy?L('AI กำลังเล่น','Rival turn'):p.pendingIncome?L('เลือกการ์ดเพื่อเพิ่มรายได้ หรือกดข้าม','Choose a card to add income, or skip'):ready?L('จุดหมาย R','Destination R')+dest.r+' / S'+(dest.k+1)+' · '+routeInfo.path.length+' '+L('ช่อง','steps')+' · '+routeInfo.cost+' '+L('หน่วยเคลื่อนที่','movement')+(routeInfo.cost>p.e+p.moves?' · '+L('พลังงานไม่พอ','insufficient energy'):''):s.traceQueue.length?L('วางร่องรอยก่อนจบเทิร์น','Place pending trace before ending turn'):s.turnPhase==='free'?L('ทำคำสั่งเสริมได้ หรือจบเทิร์น','Free actions available, or End turn'):s.turnPhase.startsWith('pass')?L('จัดการการ์ดก่อนจบรอบ','Resolve cards before passing'):L('เลือกคำสั่งหลัก 1 อย่าง','Choose one main action'));turnRail(H+chart+6,main,track-45,t,ready&&!busy&&!p.pendingIncome&&!s.cardEffect&&!s.traceQueue.length&&!s.turnPhase.startsWith('pass')&&!goldDue()&&!s.ended?status:'');
+   target(6,ty,main-12,40,L('ภารกิจและคะแนน','Intel and scoring'),()=>changeSheet('intel'));
 
    hand(6,height-cards-4,main-12,cards,portrait);
-   commands(portrait?6:main+1,portrait?ty+track:H+3,portrait?width-12:width-main-7,portrait?cmd:height-H-8,portrait);
+   commands(portrait?6:main+1,portrait?ty+45:H+3,portrait?width-12:width-main-7,portrait?cmd:height-H-8,portrait);
    if(animationsEnabled()&&t-start<540){ctx.globalAlpha=Math.max(0,1-(t-start)/540)*.07;ctx.fillStyle=ice;ctx.fillRect(0,H,main,chart);ctx.globalAlpha=1;repaint()}
    canvas.dataset.ready='true'
  }
