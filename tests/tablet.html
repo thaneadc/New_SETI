@@ -14,16 +14,20 @@ async function testGame(){
   await tick(140)
  };
  ok(canvas.dataset.ready==='true','Canvas ready');
- const w=box.width,h=box.height,vertical=w<h,top=vertical?78:Math.max(64,h*.08),mw=vertical?w:w*.802;
- const chart=h-top-(vertical?.473:.237)*h-Math.max(48,h*.065)-15;
- const y=vertical?top+chart+6+Math.max(48,h*.065):top+3;
- const step=((vertical?h*.266:h-top-8)-12)/(vertical?6:13);
+ const w=box.width,h=box.height,vertical=w<h,top=94,mw=vertical?w:w*.765;
+ const chart=h-top-(vertical?.463:.235)*h-98-15;
+ const seen=new Set(),ctx=canvas.getContext('2d'),drawText=ctx.fillText.bind(ctx);
+ ctx.fillText=(str,...args)=>{seen.add(str);drawText(str,...args)};
+ const y=vertical?top+chart+6+98:top+3;
+ const step=((vertical?h*.258:h-top-8)-12)/(vertical?6:13);
  const x=vertical?w/8:w*.90;
  await tap(mw*.09,top+chart*.84);ok(document.querySelector('#survey').open,'Mars');click('#survey .board-primary');
- await tap(mw*.5,top+3+chart*(.52-.462*.846));ok(document.querySelector('#survey').open,'star board');click('#surveyClose');
+ await tap(mw*.5,top+3+chart*.53-Math.min(chart*.44,((mw-10)*.323-10)*.91)*.846);ok(document.querySelector('#survey').open,'star board');click('#surveyClose');
  await tap(mw*.12,h*.89);ok(document.querySelector('#inspect').open,'card');document.querySelector('#inspect').close();
- await tap(x,y+5+step*.5);await tick(1800);
+ await tap(x,y+5+step*.5);click('#flightContent button[onclick*="skipIncome"]');await tick(1800);
+ ok(seen.has('เลือกคำสั่งหลัก 1 ครั้ง • ทำคำสั่งเสริมก่อนได้')||seen.has('Choose 1 main action • Free actions allowed first'),'main stage');seen.clear();
  await tap(x,y+5+step*1.5);ok(document.querySelector('#probes button.on'),'launch');
+ ok(seen.has('ใช้คำสั่งหลักแล้ว • ทำคำสั่งเสริมต่อหรือกดจบเทิร์น')||seen.has('Main action used • Take free actions or end turn'),'free stage');
  ok(document.documentElement.scrollHeight<=innerHeight+2&&document.documentElement.scrollWidth<=innerWidth+2,'no page overflow');
  parent.postMessage({checks,width:innerWidth,height:innerHeight,canvas:[Math.round(box.width),Math.round(box.height)]},'*');
  }catch(e){parent.postMessage({checks,width:innerWidth,height:innerHeight,error:String(e)},'*')}
